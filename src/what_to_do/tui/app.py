@@ -4,6 +4,7 @@ from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer, Label, Static
 
+from what_to_do.tui.messages import ResourceSelected
 from what_to_do.tui.widgets.resource_tree import ResourceTreePanel
 
 
@@ -41,3 +42,8 @@ class WhatToDoApp(App[None]):
             Vertical,
         )
         tree_panel.display = not tree_panel.display
+
+    def on_resource_selected(self, message: ResourceSelected) -> None:
+        """message handler"""
+
+        self.log(f"Selected: {message.resource_type} - {message.resource_id}")

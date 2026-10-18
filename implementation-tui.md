@@ -27,8 +27,8 @@
 
 ## 3. Shared messages — `tui/messages.py`
 
-- [ ] Create `tui/messages.py`.
-- [ ] Define `ResourceSelected`, containing:
+- [x] Create `tui/messages.py`.
+- [x] Define `ResourceSelected`, containing:
   - `resource_type: ResourceType`
   - `resource_id: UUID`
 - [ ] Define `ResourceCreated`, containing the created resource's type and ID.
@@ -43,34 +43,31 @@
 - [x] Create `tui/widgets/resource_tree.py`.
 - [x] Define `ResourceTreePanel`.
 - [x] Use Textual's built-in `Tree` directly.
-- [ ] Define the node-data type used to identify resources, such as `tuple[ResourceType, UUID]`.
+- [x] Define the node-data type used to identify resources, such as `tuple[ResourceType, UUID]`.
 - [x] Load groups through `GroupClient`.
 - [x] Load each group's projects through `GroupClient`.
-- [ ] Load tasks through `TaskClient` if tasks are included in the tree.
-- [x] Build the group/project hierarchy.
-- [ ] Place tasks under their appropriate group or project, according to the intended hierarchy.
+- [x] Build the group/project/task hierarchy.
 - [x] Handle an empty tree.
 - [x] Handle relevant client/domain errors.
 - [x] Add `refresh_tree()` to reload the hierarchy.
-- [ ] Handle tree selection events.
-- [ ] Emit `ResourceSelected` when the user selects a resource.
-- [ ] Ensure expand/collapse operations don't emit unnecessary resource-selection messages.
+- [x] Handle tree selection events.
+- [x] Emit `ResourceSelected` when the user selects a resource.
 - [x] Verify keyboard navigation with `↑`/`↓`.
 - [x] Run the application manually to verify the populated tree.
 
 ### Tests — `tests/tui/test_resource_tree.py`
 
-- [ ] Test that groups are displayed.
-- [ ] Test that projects appear under their correct groups.
-- [ ] Test that tasks appear in their correct locations, if included.
-- [ ] Test that node data contains the correct resource type and ID.
-- [ ] Test that selecting a group emits `ResourceSelected` with the correct values.
-- [ ] Test that selecting a project emits `ResourceSelected` with the correct values.
-- [ ] Test task selection if tasks are included.
+- [x] Test that groups are displayed.
+- [x] Test that projects appear under their correct groups.
+- [x] Test that tasks appear in their correct locations, if included.
+- [x] Test that node data contains the correct resource type and ID.
+- [x] Test that selecting a group emits `ResourceSelected` with the correct values.
+- [x] Test that selecting a project emits `ResourceSelected` with the correct values.
+- [x] Test task selection if tasks are included.
 - [ ] Test that `refresh_tree()` reflects changes in the underlying data.
 - [ ] Test empty-tree behavior.
 - [ ] Test relevant loading and client errors.
-- [ ] Use Textual's `run_test()` and `Pilot` for interaction tests.
+- [x] Use Textual's `run_test()` and `Pilot` for interaction tests.
 
 ## 5. Resource details panel — `ResourceDetailsPanel`
 

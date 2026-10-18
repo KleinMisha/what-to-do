@@ -8,6 +8,7 @@ from what_to_do.client.group_clients import GroupClient
 from what_to_do.client.project_clients import ProjectClient
 from what_to_do.tasks.models import ResourceType
 from what_to_do.tui.helpers import get_tui_client
+from what_to_do.tui.messages import ResourceSelected
 
 
 class ResourceTreePanel(Static):
@@ -29,7 +30,7 @@ class ResourceTreePanel(Static):
         yield self.empty_tree_message
         yield self.resource_tree
 
-    def _on_mount(self, event: Mount) -> None:
+    def on_mount(self, event: Mount) -> None:
         super()._on_mount(event)
         self.refresh_tree()
 
@@ -67,7 +68,6 @@ class ResourceTreePanel(Static):
                         data=(ResourceType.PROJECTS, project.id),
                     )
 
-                    # TODO --> Maybe remove this part once middle panel is implemented
                     # show tasks below project
                     with get_tui_client(ResourceType.PROJECTS) as proj_client:
                         assert isinstance(proj_client, ProjectClient)
@@ -82,3 +82,14 @@ class ResourceTreePanel(Static):
                         group_node.add_leaf(
                             label=task.title, data=(ResourceType.TASKS, task.id)
                         )
+
+    def on_tree_node_selected(
+        self, event: Tree.NodeSelected[tuple[ResourceType, UUID]]
+    ) -> None:
+        """Post a message with node information to message upon selection."""
+
+        assert event.node.data is not None
+        resource_type, resource_id = event.node.data
+        self.post_message(
+            ResourceSelected(resource_type=resource_type, resource_id=resource_id)
+        )
