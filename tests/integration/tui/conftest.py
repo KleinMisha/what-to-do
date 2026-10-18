@@ -1,5 +1,6 @@
 from collections.abc import Generator
 from contextlib import contextmanager
+from uuid import uuid4
 
 import pytest
 from sqlalchemy.orm import Session
@@ -61,6 +62,24 @@ def persisted_task(persisted_group: Group, mock_task: Task) -> Task:
             group_id=persisted_group.id,
             title=mock_task.title,
             description=mock_task.description,
+        )
+
+
+@pytest.fixture
+def another_persisted_task(persisted_group: Group) -> Task:
+    task = Task(
+        id=uuid4(),
+        group_id=uuid4(),
+        title="Another Mock task",
+        description="This is a yet another mock task that is super duper important. ",
+    )
+    with get_tui_client(ResourceType.TASKS) as client:
+        assert isinstance(client, TaskClient)
+        return client.create(
+            id=task.id,
+            group_id=persisted_group.id,
+            title=task.title,
+            description=task.description,
         )
 
 
