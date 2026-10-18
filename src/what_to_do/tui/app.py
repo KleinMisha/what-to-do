@@ -5,6 +5,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer, Label, Static
 
 from what_to_do.tui.messages import ResourceSelected
+from what_to_do.tui.widgets.resource_details import ResourceDetailsPanel
 from what_to_do.tui.widgets.resource_tree import ResourceTreePanel
 
 
@@ -32,7 +33,7 @@ class WhatToDoApp(App[None]):
                 yield ResourceTreePanel()
 
             with Vertical(id="task-details"):
-                yield DummyPanel(id="right-panel", text="right-panel")
+                yield ResourceDetailsPanel()
 
         yield Footer(id="keybindings")
 
