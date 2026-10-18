@@ -1,8 +1,34 @@
 import pytest
+from textual.widgets import Button
 
 from what_to_do.tasks.models import ResourceType, Task
 from what_to_do.tui.app import WhatToDoApp
 from what_to_do.tui.widgets.resource_details import ResourceDetailsPanel, TaskView
+
+
+@pytest.mark.asyncio
+async def test_start_in_read_mode(tui_app: WhatToDoApp) -> None:
+    """Test visibility of action buttons"""
+    async with tui_app.run_test() as _:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+
+        assert panel.query_one("#edit", Button).display
+        assert panel.query_one("#delete", Button).display
+        assert not panel.query_one("#save", Button).display
+        assert not panel.query_one("#cancel", Button).display
+
+
+@pytest.mark.asyncio
+async def test_toggle_to_edit_mode(tui_app: WhatToDoApp) -> None:
+    """Test visibility of action buttons"""
+    async with tui_app.run_test() as _:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        panel.toggle_mode()
+
+        assert not panel.query_one("#edit", Button).display
+        assert not panel.query_one("#delete", Button).display
+        assert panel.query_one("#save", Button).display
+        assert panel.query_one("#cancel", Button).display
 
 
 @pytest.mark.asyncio

@@ -3,7 +3,7 @@ from typing import cast
 from uuid import UUID
 
 import pytest
-from textual.widgets import Button, Input, Select, TextArea
+from textual.widgets import Input, Select, TextArea
 
 from what_to_do.client.task_clients import TaskClient
 from what_to_do.tasks.models import Priority, ResourceType, Task
@@ -41,10 +41,6 @@ async def test_task_view_starts_in_read_mode(
         assert project.disabled
         assert priority.disabled
 
-        assert view.query_one("#edit", Button).display
-        assert not view.query_one("#save", Button).display
-        assert not view.query_one("#cancel", Button).display
-
 
 @pytest.mark.asyncio
 async def test_toggle_mode_enables_editing(
@@ -64,8 +60,6 @@ async def test_toggle_mode_enables_editing(
         assert view.editing_enabled
         assert not view.query_one("#task-title", Input).disabled
         assert not view.query_one("#task-description", TextArea).read_only
-        assert view.query_one("#save", Button).display
-        assert view.query_one("#cancel", Button).display
 
 
 @pytest.mark.asyncio
@@ -87,10 +81,6 @@ async def test_clearing_group_clears_project_dropdown(
         # initially the project dropdown shows the group's projects
         assert group_dropdown.value == persisted_project_task.group_id
         assert project_dropdown.value == persisted_project_task.project_id
-        # assert any(
-        #     value == persisted_project_task.project_id
-        #     for _, value in project_dropdown._options  # type: ignore
-        # )
 
         # clear group selection
         group_dropdown.clear()

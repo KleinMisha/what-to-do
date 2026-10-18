@@ -4,7 +4,7 @@ from uuid import UUID
 from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Input, Label, Select, Static, TextArea
+from textual.widgets import Input, Label, Select, Static, TextArea
 
 from what_to_do.client.group_clients import GroupClient
 from what_to_do.tasks.models import Group, Priority, Project, ResourceType, Task
@@ -12,14 +12,11 @@ from what_to_do.tui.helpers import get_tui_client
 
 
 class TaskView(Static):
-    def __init__(self, resource_id: UUID) -> None:
+    def __init__(self, resource_id: UUID, editing_enabled: bool = False) -> None:
         super().__init__()
         self.resource_id = resource_id
-
-        # default mode: read
-        self.editing_enabled: bool = False
-
         self._selected_group: UUID | None = None
+        self.editing_enabled = editing_enabled
 
     def compose(self) -> ComposeResult:
         with Vertical(classes="form"):
@@ -66,12 +63,6 @@ class TaskView(Static):
                     classes="dropdown-field",
                 )
 
-            with Horizontal(classes="form-row", id="action-buttons"):
-                yield Button("Edit", id="edit")
-                yield Button("Save", id="save")
-                yield Button("Delete", id="delete")
-                yield Button("Cancel", id="cancel")
-
     def on_mount(self) -> None:
         self._set_group_options()
         self._set_project_options()
@@ -81,6 +72,10 @@ class TaskView(Static):
     def toggle_mode(self) -> None:
         self.editing_enabled = not self.editing_enabled
         self._apply_mode()
+
+    def save(self) -> None: ...
+    def cancel(self) -> None: ...
+    def delete(self) -> None: ...
 
     def _populate_details(self) -> None:
         """Populate values for selected Task"""
@@ -135,12 +130,6 @@ class TaskView(Static):
         self.query_one(
             "#task-priority-field", Select
         ).disabled = not self.editing_enabled
-
-        # buttons
-        self.query_one("#edit", Button).display = not self.editing_enabled
-        self.query_one("#save", Button).display = self.editing_enabled
-        self.query_one("#delete", Button).display = not self.editing_enabled
-        self.query_one("#cancel", Button).display = self.editing_enabled
 
     def _get_group_options(self) -> list[tuple[str, UUID]]:
         """Return group names and IDs:
