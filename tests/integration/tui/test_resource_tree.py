@@ -163,6 +163,10 @@ async def test_refresh_tree_reflects_new_resources(
         panel.refresh_tree()
         await pilot.pause()
 
-        # The new group should now appear.
+        # Both groups should now appear.
+        previous_group_node = find_tree_node(
+            tree.root, ResourceType.GROUPS, persisted_group.id
+        )
         new_group_node = find_tree_node(tree.root, ResourceType.GROUPS, new_group.id)
         assert new_group_node is not None
+        assert previous_group_node is not None
