@@ -12,7 +12,7 @@ from what_to_do.tui.messages import ResourceSelected
 
 
 class ResourceTreePanel(Static):
-    """Display the Groups and Projects"""
+    """Display all existing resources (Task, Project, Group) in a Tree widget."""
 
     def __init__(self) -> None:
         super().__init__()
