@@ -64,9 +64,9 @@
 - [x] Test that selecting a group emits `ResourceSelected` with the correct values.
 - [x] Test that selecting a project emits `ResourceSelected` with the correct values.
 - [x] Test task selection if tasks are included.
-- [ ] Test that `refresh_tree()` reflects changes in the underlying data.
-- [ ] Test empty-tree behavior.
-- [ ] Test relevant loading and client errors.
+- [x] Test that `refresh_tree()` reflects changes in the underlying data.
+- [x] Test empty-tree behavior.
+- [x] Test relevant loading and client errors.
 - [x] Use Textual's `run_test()` and `Pilot` for interaction tests.
 
 ## 5. Resource details panel — `ResourceDetailsPanel`
