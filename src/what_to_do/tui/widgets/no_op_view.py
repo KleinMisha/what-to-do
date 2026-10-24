@@ -12,7 +12,7 @@ class NoResourceSelectedView(Static):
         super().__init__("Select a resource to view its details.")
         self.resource_id = None
 
-    def toggle_mode(self) -> None:
+    def set_editing_mode(self, enabled: bool) -> None:
         pass
 
     def save(self) -> None:

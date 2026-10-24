@@ -54,7 +54,7 @@ async def test_toggle_mode_enables_editing(
         await panel.set_resource(ResourceType.TASKS, persisted_task.id)
 
         view = panel.query_one(TaskView)
-        view.toggle_mode()
+        panel.toggle_mode()
         await pilot.pause()
 
         assert view.editing_enabled

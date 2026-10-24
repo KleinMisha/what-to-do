@@ -7,8 +7,10 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Input, Label, Select, Static, TextArea
 
 from what_to_do.client.group_clients import GroupClient
+from what_to_do.client.task_clients import TaskClient
 from what_to_do.tasks.models import Group, Priority, Project, ResourceType, Task
 from what_to_do.tui.helpers import get_tui_client
+from what_to_do.tui.messages import CreationCancelled, ResourceDeleted, ResourceSaved
 
 
 class TaskView(Static):
@@ -66,18 +68,66 @@ class TaskView(Static):
     def on_mount(self) -> None:
         self._set_group_options()
         self._set_project_options()
-        self._populate_details()
+        self._populate_fields()
         self._apply_mode()
 
-    def toggle_mode(self) -> None:
-        self.editing_enabled = not self.editing_enabled
+    def set_editing_mode(self, enabled: bool) -> None:
+        """set value of 'editing_enabled'"""
+        self.editing_enabled = enabled
         self._apply_mode()
 
-    def save(self) -> None: ...
-    def cancel(self) -> None: ...
-    def delete(self) -> None: ...
+    def save(self) -> None:
+        """persist the Task"""
 
-    def _populate_details(self) -> None:
+        task = self._read_fields()
+        if task is None:
+            return
+
+        with get_tui_client(ResourceType.TASKS) as client:
+            assert isinstance(client, TaskClient)
+
+            if self._is_new():
+                client.create(
+                    id=self.resource_id,
+                    group_id=task.group_id,
+                    project_id=task.project_id,
+                    title=task.title,
+                    description=task.description,
+                    priority=task.priority,
+                )
+            else:
+                client.update(
+                    id=self.resource_id,
+                    group_id=task.group_id,
+                    project_id=task.project_id,
+                    title=task.title,
+                    description=task.description,
+                    priority=task.priority,
+                )
+
+            # post message to signal other panels
+            self.post_message(ResourceSaved(ResourceType.TASKS, self.resource_id))
+
+    def cancel(self) -> None:
+        """Revert back to previous and exit edit mode."""
+
+        # for a resource that would be added --> do not do anything and tell panel to 'close' this view
+        if self._is_new():
+            self.post_message(CreationCancelled())
+            return
+
+        # populate fields using persisted values
+        self._populate_fields()
+
+    def delete(self) -> None:
+        """Delete the task"""
+        with get_tui_client(ResourceType.TASKS) as client:
+            assert isinstance(client, TaskClient)
+            client.delete(self.resource_id)
+            # post message to signal other panels
+            self.post_message(ResourceDeleted(ResourceType.TASKS, self.resource_id))
+
+    def _populate_fields(self) -> None:
         """Populate values for selected Task"""
 
         # fetch the resource
@@ -112,6 +162,46 @@ class TaskView(Static):
             priority_dropdown.value = task.priority
         else:
             priority_dropdown.clear()
+
+    def _read_fields(self) -> Task | None:
+        """Read values from inputs and create a Task if all required fields have valid entries."""
+        title = self.query_one("#task-title", Input).value.strip()
+        if not title:
+            self.notify("Please enter a title.", severity="error")
+            return None
+
+        description = self.query_one("#task-detail", TextArea).text.strip()
+        group_id = cast(Select[UUID], self.query_one("#task-group-field", Select)).value
+        if not isinstance(group_id, UUID):
+            self.notify("Please enter a group.", severity="error")
+            return None
+
+        project_selection = cast(
+            Select[UUID], self.query_one("#task-project-field", Select)
+        ).value
+        project_id = project_selection if isinstance(project_selection, UUID) else None
+        priority_selection = cast(
+            Select[Priority], self.query_one("#task-priority-field", Select)
+        ).value
+        priority = (
+            priority_selection if isinstance(priority_selection, Priority) else None
+        )
+        return Task(
+            id=self.resource_id,
+            group_id=group_id,
+            project_id=project_id,
+            title=title,
+            description=description,
+            priority=priority,
+        )
+
+    def _is_new(self) -> bool:
+        """check if resource of given ID already exists"""
+        with get_tui_client(ResourceType.TASKS) as client:
+            assert isinstance(client, TaskClient)
+            existing_tasks = client.get_all()
+        existing_task_ids = [task.id for task in existing_tasks]
+        return self.resource_id in existing_task_ids
 
     def _apply_mode(self) -> None:
         """Apply editable state to form"""

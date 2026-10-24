@@ -1,24 +1,29 @@
 from typing import Protocol
 from uuid import UUID
 
+from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widget import Widget
 from textual.widgets import Button, Static
 
 from what_to_do.tasks.models import ResourceType
+from what_to_do.tui.messages import (
+    CreateResource,
+    CreationCancelled,
+    ResourceDeleted,
+    ResourceSaved,
+)
 from what_to_do.tui.widgets.no_op_view import NoResourceSelectedView
 from what_to_do.tui.widgets.task_view import TaskView
 
 
 class ResourceView(Protocol):
     def __init__(self, resource_id: UUID, editing_enabled: bool) -> None: ...
-    def toggle_mode(self) -> None: ...
+    def set_editing_mode(self, enabled: bool): ...
     def save(self) -> None: ...
     def cancel(self) -> None: ...
     def delete(self) -> None: ...
-    def _populate_details(self) -> None: ...
-    def _apply_mode(self) -> None: ...
 
 
 RESOURCE_VIEWS: dict[ResourceType, type[ResourceView]] = {ResourceType.TASKS: TaskView}
@@ -73,11 +78,28 @@ class ResourceDetailsPanel(Static):
         assert isinstance(self.resource_view, Widget)
         await self.mount(self.resource_view)
 
-    def toggle_mode(self) -> None:
-        """Tell resource view to toggle between read and write mode"""
-        self.editing_enabled = not self.editing_enabled
+    async def clear_resource(self) -> None:
+        """Replace current view with No-Op value"""
+        # for type hints: I know the views will also be a textual widget
+        assert isinstance(self.resource_view, Widget)
+
+        # detach the previously active widget
+        if self.resource_view.is_attached:
+            await self.resource_view.remove()
+
+        # attach the No-op view
+        self.resource_view = NoResourceSelectedView(None)
+        await self.mount(self.resource_view)
+
+    def set_editing_mode(self, enabled: bool) -> None:
+        """Sets the value of 'editing_enabled'"""
+        self.editing_enabled = enabled
+        self.resource_view.set_editing_mode(enabled)
         self._apply_mode()
-        self.resource_view.toggle_mode()
+
+    def toggle_mode(self) -> None:
+        """Convenience method to toggle edit mode on/off"""
+        self.set_editing_mode(not self.editing_enabled)
 
     def _apply_mode(self) -> None:
         """set button visibility depending on the actions required"""
@@ -85,3 +107,42 @@ class ResourceDetailsPanel(Static):
         self.query_one("#delete", Button).display = not self.editing_enabled
         self.query_one("#save", Button).display = self.editing_enabled
         self.query_one("#cancel", Button).display = self.editing_enabled
+
+    @on(Button.Pressed, "#edit")
+    def on_edit_pressed(self) -> None:
+        self.toggle_mode()
+
+    @on(Button.Pressed, "#delete")
+    def on_delete_pressed(self) -> None:
+        self.resource_view.delete()
+
+    @on(Button.Pressed, "#save")
+    def on_save_pressed(self) -> None:
+        self.resource_view.save()
+
+    @on(Button.Pressed, "#cancel")
+    def on_cancel_pressed(self) -> None:
+        self.resource_view.cancel()
+
+    @on(ResourceSaved)
+    def on_resource_saved(self, message: ResourceSaved) -> None:
+        """Switch back to reading mode when done updating / creating a resource."""
+        self.set_editing_mode(False)
+
+    @on(CreationCancelled)
+    async def on_resource_creation_cancelled(self, message: CreationCancelled) -> None:
+        """Cancelled midway entering fields for a new resource. Turn view back into no-op"""
+        await self.clear_resource()
+
+    @on(CreateResource)
+    async def on_create_resource(self, message: CreateResource) -> None:
+        """Start creating new resource of the type selected"""
+        await self.set_resource(
+            resource_type=message.resource_type,
+            resource_id=message.resource_id,
+        )
+
+    @on(ResourceDeleted)
+    async def on_resource_deleted(self, message: ResourceDeleted) -> None:
+        """Revert back to no-op view after deleting in-focus resource."""
+        await self.clear_resource()
