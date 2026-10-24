@@ -1,14 +1,16 @@
 from dataclasses import replace
 from typing import cast
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from textual.widgets import Input, Select, TextArea
 
+from tests.integration.tui.helpers import capture_messages
 from what_to_do.client.task_clients import TaskClient
 from what_to_do.tasks.models import Priority, ResourceType, Task
 from what_to_do.tui.app import ResourceDetailsPanel, WhatToDoApp
 from what_to_do.tui.helpers import get_tui_client
+from what_to_do.tui.messages import CreationCancelled, ResourceDeleted, ResourceSaved
 from what_to_do.tui.widgets.task_view import TaskView
 
 
@@ -142,3 +144,100 @@ async def test_populate_details_with_priority(
             Select[UUID], view.query_one("#task-priority-field", Select)
         )
         assert priority_dropdown.value == task_with_priority.priority
+
+
+@pytest.mark.asyncio
+async def test_save_existing_task_posts_message(
+    tui_app: WhatToDoApp, persisted_task: Task
+) -> None:
+    """Saving should emit a signal / post message."""
+    async with tui_app.run_test() as pilot:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
+
+        view = panel.query_one(TaskView)
+        title_input = view.query_one("#task-title", Input)
+        title_input.value = "Updated task title"
+
+        with capture_messages(view) as messages:
+            view.save()
+            await pilot.pause()
+
+        assert any(isinstance(m, ResourceSaved) for m in messages)
+
+
+@pytest.mark.asyncio
+async def test_no_save_message_without_title(
+    tui_app: WhatToDoApp, persisted_task: Task
+) -> None:
+    """Cannot save if required fields are missing a value."""
+    async with tui_app.run_test() as pilot:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
+
+        # set an empty title
+        view = panel.query_one(TaskView)
+        view.query_one("#task-title", Input).value = ""
+
+        # make sure no ResourceSaved message is sent when attempting to save
+        with capture_messages(view) as messages:
+            view.save()
+            await pilot.pause()
+        assert not any(isinstance(m, ResourceSaved) for m in messages)
+
+
+@pytest.mark.asyncio
+async def test_no_save_message_without_group_id(
+    tui_app: WhatToDoApp, persisted_task: Task
+) -> None:
+    """Cannot save if required fields are missing a value."""
+    async with tui_app.run_test() as pilot:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
+
+        # unset group id
+        view = panel.query_one(TaskView)
+        view.query_one("#task-group-field", Select).clear()
+        # make sure no ResourceSaved message is sent when attempting to save
+        with capture_messages(view) as messages:
+            view.save()
+            await pilot.pause()
+        assert not any(isinstance(m, ResourceSaved) for m in messages)
+
+
+@pytest.mark.asyncio
+async def test_cancel_creation_posts_message(tui_app: WhatToDoApp) -> None:
+    """Cancelling the creation of a new resource should emit message."""
+    async with tui_app.run_test() as pilot:
+        new_id = uuid4()
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, new_id)
+        await pilot.pause()
+
+        view = panel.query_one(TaskView)
+        with capture_messages(view) as messages:
+            view.cancel()
+            await pilot.pause()
+        assert any(isinstance(m, CreationCancelled) for m in messages)
+
+
+@pytest.mark.asyncio
+async def test_delete_posts_message(tui_app: WhatToDoApp, persisted_task: Task) -> None:
+    """Deleting should emit a signal / post message."""
+    async with tui_app.run_test() as pilot:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
+
+        view = panel.query_one(TaskView)
+        title_input = view.query_one("#task-title", Input)
+        title_input.value = "Updated task title"
+
+        with capture_messages(view) as messages:
+            view.delete()
+            await pilot.pause()
+
+        assert any(isinstance(m, ResourceDeleted) for m in messages)

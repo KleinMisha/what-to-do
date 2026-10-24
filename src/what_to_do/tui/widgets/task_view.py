@@ -68,7 +68,8 @@ class TaskView(Static):
     def on_mount(self) -> None:
         self._set_group_options()
         self._set_project_options()
-        self._populate_fields()
+        if not self._is_new():
+            self._populate_fields()
         self._apply_mode()
 
     def set_editing_mode(self, enabled: bool) -> None:
@@ -170,7 +171,7 @@ class TaskView(Static):
             self.notify("Please enter a title.", severity="error")
             return None
 
-        description = self.query_one("#task-detail", TextArea).text.strip()
+        description = self.query_one("#task-description", TextArea).text.strip()
         group_id = cast(Select[UUID], self.query_one("#task-group-field", Select)).value
         if not isinstance(group_id, UUID):
             self.notify("Please enter a group.", severity="error")
@@ -196,12 +197,12 @@ class TaskView(Static):
         )
 
     def _is_new(self) -> bool:
-        """check if resource of given ID already exists"""
+        """check if resource of given ID does not already exists"""
         with get_tui_client(ResourceType.TASKS) as client:
             assert isinstance(client, TaskClient)
             existing_tasks = client.get_all()
         existing_task_ids = [task.id for task in existing_tasks]
-        return self.resource_id in existing_task_ids
+        return self.resource_id not in existing_task_ids
 
     def _apply_mode(self) -> None:
         """Apply editable state to form"""

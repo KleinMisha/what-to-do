@@ -1,9 +1,17 @@
+from uuid import uuid4
+
 import pytest
 from textual.widgets import Button
 
 from what_to_do.tasks.models import ResourceType, Task
 from what_to_do.tui.app import WhatToDoApp
-from what_to_do.tui.widgets.resource_details import ResourceDetailsPanel, TaskView
+from what_to_do.tui.messages import CreateResource, CreationCancelled, ResourceSaved
+from what_to_do.tui.widgets.resource_details import (
+    RESOURCE_VIEWS,
+    NoResourceSelectedView,
+    ResourceDetailsPanel,
+    TaskView,
+)
 
 
 @pytest.mark.asyncio
@@ -76,3 +84,48 @@ async def test_toggle_mode_reaches_resource_view(
         # toggle to editing mode
         panel.toggle_mode()
         assert view.editing_enabled
+
+
+@pytest.mark.asyncio
+async def test_resource_saved_returns_panel_to_read_mode(
+    tui_app: WhatToDoApp, persisted_task: Task
+) -> None:
+    """Turn off edit mode after saving."""
+    async with tui_app.run_test() as pilot:
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
+
+        panel.set_editing_mode(True)
+        panel.post_message(ResourceSaved(ResourceType.TASKS, persisted_task.id))
+        await pilot.pause()
+        assert panel.editing_enabled is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("resource_type", [t for t in ResourceType])
+async def test_create_resource_message_opens_correct_view(
+    tui_app: WhatToDoApp, resource_type: ResourceType
+) -> None:
+    """Creating a new task should open a new view of the appropriate type in edit mode."""
+    async with tui_app.run_test() as pilot:
+        new_id = uuid4()
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        panel.post_message(CreateResource(resource_type, new_id))
+        await pilot.pause()
+        assert isinstance(panel.resource_view, RESOURCE_VIEWS[resource_type])
+        assert panel.editing_enabled is True
+
+
+@pytest.mark.asyncio
+async def test_creation_cancelled_sets_empty_view(tui_app: WhatToDoApp) -> None:
+    """Cancelling creation of resource should return to empty / no-op view"""
+    async with tui_app.run_test() as pilot:
+        new_id = uuid4()
+        panel = tui_app.query_one(ResourceDetailsPanel)
+        await panel.set_resource(ResourceType.TASKS, new_id)
+        await pilot.pause()
+
+        panel.post_message(CreationCancelled())
+        await pilot.pause()
+        assert isinstance(panel.resource_view, NoResourceSelectedView)

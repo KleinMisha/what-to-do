@@ -14,7 +14,9 @@ from what_to_do.tui.messages import (
     ResourceDeleted,
     ResourceSaved,
 )
+from what_to_do.tui.widgets.group_view import GroupView
 from what_to_do.tui.widgets.no_op_view import NoResourceSelectedView
+from what_to_do.tui.widgets.project_view import ProjectView
 from what_to_do.tui.widgets.task_view import TaskView
 
 
@@ -26,7 +28,11 @@ class ResourceView(Protocol):
     def delete(self) -> None: ...
 
 
-RESOURCE_VIEWS: dict[ResourceType, type[ResourceView]] = {ResourceType.TASKS: TaskView}
+RESOURCE_VIEWS: dict[ResourceType, type[ResourceView]] = {
+    ResourceType.TASKS: TaskView,
+    ResourceType.PROJECTS: ProjectView,
+    ResourceType.GROUPS: GroupView,
+}
 
 
 class ResourceDetailsPanel(Static):
@@ -141,6 +147,7 @@ class ResourceDetailsPanel(Static):
             resource_type=message.resource_type,
             resource_id=message.resource_id,
         )
+        self.set_editing_mode(True)
 
     @on(ResourceDeleted)
     async def on_resource_deleted(self, message: ResourceDeleted) -> None:
