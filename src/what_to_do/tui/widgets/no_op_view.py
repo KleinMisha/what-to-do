@@ -23,9 +23,3 @@ class NoResourceSelectedView(Static):
 
     def delete(self) -> None:
         pass
-
-    def _populate_details(self) -> None:
-        pass
-
-    def _apply_mode(self) -> None:
-        pass
