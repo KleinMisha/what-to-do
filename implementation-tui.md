@@ -154,170 +154,69 @@ Each resource-specific widget owns its fields, resource loading, and read/edit b
 - [x] Test successful deletion and emitted messages.
 
 
-## 7. Cross-panel coordination — `WhatToDoApp`
+## 7. Resource creation modal
 
-### Implementation — `tui/app.py`
+- [ ] Implement `CreateResourceScreen` with a dropdown for Group, Project, and Task.
+- [ ] Bind `n` to open the modal.
+- [ ] Dismiss the modal when the user selects a resource type.
+- [ ] Return the selected `ResourceType` to `WhatToDoApp`.
+- [ ] Generate a new UUID in `WhatToDoApp`.
+- [ ] Send `CreateResource` with the resource type and UUID.
+- [ ] Reuse the existing `CreationCancelled` flow to discard a new resource.
+
+## 8. Connect panels and application
+
+### Signal handling — `WhatToDoApp`
 
 - [ ] Handle `ResourceSelected`.
-- [ ] Forward the selected resource type and ID to `ResourceDetailsPanel.set_resource()`.
-- [ ] Ensure newly selected resources start in read mode.
-- [ ] Add an application action for entering edit mode.
-- [ ] Bind `E` to the edit action.
-- [ ] Add an application action for returning to read mode.
-- [ ] Bind `Escape` to cancel editing or return to read mode.
-- [ ] Handle `ResourceCreated` / `ResourceDeleted` --> refresh the tree 
-- [ ] Handle `CreateResource` --> opens modal ---> user selects resource type --> set `editing_enabled` on the details panel --> 
+  - Forward resource type and ID to `ResourceDetailsPanel`.
+  - Ensure selection opens the resource in read mode.
+- [ ] Handle `CreateResource`.
+  - Open the selected resource type in edit mode.
+- [ ] Handle `ResourceSaved`.
+  - Return `ResourceDetailsPanel` to read mode.
+  - Refresh `ResourceTreePanel`.
+  - Select the saved resource and display it in read mode.
+- [ ] Handle `ResourceDeleted`.
+  - Refresh the tree.
+  - Select an appropriate fallback resource, or clear the details panel if none remain.
+- [ ] Handle `CreationCancelled`.
+  - Clear the details panel.
+- [ ] Ensure panels communicate through messages rather than directly manipulating each other's internals.
 
+### Keyboard bindings and actions
 
-
-### Tests — `tests/tui/test_app.py`
-
-- [ ] Test that selecting a tree node updates the details panel.
-- [ ] Test selection of each resource type.
-- [ ] Test that `E` enters edit mode.
-- [ ] Test that Escape cancels editing.
-- [ ] Test that changing resource selection returns to read mode.
-- [ ] Test that mode switching without a selection is harmless.
-
-**Acceptance criteria:** Selecting resources and switching modes works through the application without panels directly manipulating each other's internals.
-
-## 8. Resource creation and updates
-
-### Creation flow
-
-- [ ] Add application actions for creating tasks, projects, and groups.
-- [ ] Define a clear way to initiate resource creation, such as a command or keybinding.
-- [ ] Have `WhatToDoApp` coordinate the creation action.
-- [ ] Tell `ResourceDetailsPanel` to mount the appropriate resource widget without an existing ID.
-- [ ] Start the new resource widget in edit mode.
-- [ ] Keep the tree unchanged while the resource is unsaved initially.
-- [ ] Validate required fields before saving.
-- [ ] Persist the new resource only after the user saves.
-- [ ] Emit `ResourceCreated` after successful persistence.
-- [ ] Handle `ResourceCreated` in `WhatToDoApp`.
-- [ ] Refresh the tree after creation.
-- [ ] Select the newly created resource in the tree.
-- [ ] Load the saved resource into the details panel in read mode.
-- [ ] Handle cancellation without creating a database record.
-- [ ] Handle failed creation without losing the user's entered values.
-
-### Updates
-
-- [ ] Save changes through the relevant resource client.
-- [ ] Return the widget to read mode after a successful save.
-- [ ] Ensure the displayed values reflect the saved resource.
-- [ ] Refresh the tree if the updated fields affect its labels or hierarchy.
-- [ ] Avoid unnecessary detail reloads when the active widget already holds the updated resource.
-
-### Tests
-
-- [ ] Test that creating a resource opens the correct form in edit mode.
-- [ ] Test that cancelling creation does not persist a resource.
-- [ ] Test successful creation and tree refresh.
-- [ ] Test that the newly created resource becomes selected.
-- [ ] Test that the details panel displays the saved resource in read mode.
-- [ ] Test failed creation and preservation of entered values.
-- [ ] Test updates and any required tree refreshes.
-
-**Acceptance criteria:** Creation and updates keep the tree and details panel synchronized.
-
-## 9. Resource deletion and fallback selection
-
-### Implementation
-
-- [ ] Add a delete action to resource detail widgets.
-- [ ] Ask for confirmation before deletion.
-- [ ] Delete through the relevant resource client.
-- [ ] Emit `ResourceDeleted` only after successful deletion.
-- [ ] Handle `ResourceDeleted` in `WhatToDoApp`.
-- [ ] Refresh the resource tree.
-- [ ] Determine which resource should be selected next.
-- [ ] Select the fallback node in the refreshed tree.
-- [ ] Load the fallback resource in the details panel in read mode.
-- [ ] Show the details panel's empty state if no resources remain.
-- [ ] Handle deletion errors without discarding the current selection.
-
-### Fallback-selection behavior
-
-- [ ] Prefer the previous selectable sibling, if available.
-- [ ] Otherwise select the parent group if it still exists.
-- [ ] Otherwise select the next available resource.
-- [ ] If no selectable resources remain, clear the selection and show an empty state.
-
-Capture enough information before deletion to determine the fallback after the tree is rebuilt.
-
-### Tests
-
-- [ ] Test that deletion removes the resource from the tree.
-- [ ] Test fallback selection after deletion.
-- [ ] Test that the details panel displays the fallback resource.
-- [ ] Test deletion when no fallback exists.
-- [ ] Test that failed deletion leaves the current selection intact.
-
-**Acceptance criteria:** Deleting a resource leaves the UI in a consistent state.
-
-## 10. Command palette and keyboard shortcuts
-
+- [ ] Add application actions for navigation, creation, editing, saving, cancelling, and deletion.
+- [ ] Bind appropriate keyboard shortcuts.
+- [ ] Ensure shortcuts and command-palette actions use the same application actions.
 - [ ] Integrate Textual's command palette.
-- [ ] Add the initial command palette structure.
-- [ ] Add keyboard shortcut configuration.
-- [ ] Add navigation actions.
-- [ ] Add resource creation actions.
-- [ ] Add resource editing and saving actions.
-- [ ] Add resource deletion actions.
-- [ ] Make command-palette actions and keyboard shortcuts invoke the same application actions.
-- [ ] Avoid duplicating business logic between commands and keybindings.
 
-## 11. Integration tests
+### Integration tests — `tests/integration/tui/test_app.py`
 
-- [ ] Test that the application starts successfully.
-- [ ] Test that groups and projects appear in the resource tree.
-- [ ] Test tree keyboard navigation using Textual's `Pilot`.
-- [ ] Test that selecting each resource type updates the details panel.
-- [ ] Test that only one detail widget is mounted at a time.
-- [ ] Test switching between read and edit modes.
-- [ ] Test creation and cancellation.
-- [ ] Test that successful creation refreshes and selects the new resource.
-- [ ] Test updates and any required tree refresh.
+- [ ] Test resource selection and detail-panel updates for each resource type.
+- [ ] Test keyboard navigation and mode switching.
+- [ ] Test creation, saving, and cancellation.
+- [ ] Test tree refresh and selection after creation or updates.
 - [ ] Test deletion and fallback selection.
-- [ ] Test important empty and error states.
-- [ ] Test keyboard shortcuts and command-palette actions.
-- [ ] Focus tests on observable behavior rather than Textual internals.
+- [ ] Test empty states and error handling.
+- [ ] Test command-palette actions and keyboard shortcuts.
+- [ ] Focus on observable behavior rather than Textual internals.
 
-## 12. CSS and responsive layout
+
+## 9. CSS and responsive layout
 
 - [ ] Create `tui/styles/app.tcss`.
-- [x] Use a two-panel horizontal layout.
 - [ ] Set appropriate widths for the tree and details panels.
-- [ ] Add focus styling.
-- [ ] Add selection styling.
-- [ ] Style the status bar if one is added.
-- [ ] Improve empty/loading/error states.
-- [ ] Implement the narrow-terminal layout.
-- [ ] Hide or collapse `ResourceTreePanel` at narrow widths if necessary.
-- [ ] Add a mechanism for showing/hiding the resource tree on narrow terminals.
-- [ ] Refine colors, spacing, borders, and typography.
-- [ ] Run manual checks at wide and narrow terminal sizes.
+- [ ] Style focus, selection, borders, spacing, and typography.
 
-## 13. Makefile and installation
+
+## 10. Makefile and installation
 
 - [ ] Add `install-tui-local`.
 - [ ] Install/update the application through the existing installation mechanism.
 - [ ] Configure the local client if necessary.
-- [ ] Ensure the database/data directory is created on first actual use.
+- [ ] Ensure the database/data directory is created on first use.
 - [ ] Launch the TUI through `what-to-tui`.
 - [ ] Add installation status messages consistent with the CLI.
-- [ ] Decide whether a separate TUI uninstall target is necessary.
+- [ ] Decide whether a separate TUI uninstall target is needed.
 - [ ] If needed, remove TUI configuration while preserving the user's database.
-
-## 14. Final verification
-
-- [ ] Run the complete test suite.
-- [ ] Run the application through `what-to-tui`.
-- [ ] Verify tree navigation and resource selection.
-- [ ] Verify read/edit/cancel/save behavior for each resource type.
-- [ ] Verify resource creation and deletion.
-- [ ] Verify fallback selection after deletion.
-- [ ] Verify empty states and error handling.
-- [ ] Verify behavior at wide and narrow terminal sizes.
-- [ ] Check for regressions in the existing CLI and API.
