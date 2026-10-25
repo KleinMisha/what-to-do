@@ -31,10 +31,8 @@
 - [x] Define `ResourceSelected`, containing:
   - `resource_type: ResourceType`
   - `resource_id: UUID`
-- [ ] Define `ResourceCreated`, containing the created resource's type and ID.
-- [ ] Define `ResourceDeleted`, containing the deleted resource's type and ID.
-- [ ] Add other messages only when a concrete interaction requires them.
-- [ ] Keep message classes outside the widget classes so they can be imported without coupling consumers to widget internals.
+- [x] Define `ResourceCreated`, containing the created resource's type and ID.
+- [x] Define `ResourceDeleted`, containing the deleted resource's type and ID.
 
 ## 4. Resource tree — `ResourceTreePanel`
 
@@ -73,45 +71,35 @@
 
 ### Implementation — `tui/widgets/resource_details.py`
 
-- [ ] Create `tui/widgets/resource_details.py`.
-- [ ] Define `ResourceDetailsPanel`.
-- [ ] Track the currently mounted detail widget using `active_resource`.
-- [ ] Implement `set_resource(resource_type, resource_id)`.
-- [ ] Dispatch to the appropriate widget:
-  - `TaskDetail`
-  - `ProjectDetail`
-  - `GroupDetail`
-- [ ] Remove the previous detail widget when the selection changes.
-- [ ] Mount the newly selected widget.
-- [ ] Ensure a newly selected resource starts in read mode.
-- [ ] Implement `switch_mode("read")` and `switch_mode("edit")`.
-- [ ] Delegate mode switching to the active detail widget.
-- [ ] Handle the no-selection state.
-- [ ] Handle loading and mounting errors without leaving stale details visible.
+- [x] Create `tui/widgets/resource_details.py`.
+- [x] Define `ResourceDetailsPanel`.
+- [x] Track the currently mounted detail widget using `active_resource`.
+- [x] Implement `set_resource(resource_type, resource_id)`.
+- [x] Dispatch to the appropriate widget:
+  - `TaskView`
+  - `ProjectView`
+  - `GroupView`
+- [x] Remove the previous detail widget when the selection changes.
+- [x] Mount the newly selected widget.
+- [x] Ensure a newly selected resource starts in read mode.
+- [x] Implement `switch_mode("read")` and `switch_mode("edit")`.
+- [x] Delegate mode switching to the active detail widget.
+- [x] Handle the no-selection state.
+- [x] Handle loading and mounting errors without leaving stale details visible.
 
-### Implementation notes
-
-- `ResourceDetailsPanel` owns resource selection and the active widget.
-- It should not implement resource-specific fields or form logic.
-- Only one resource detail widget should be mounted at a time.
-- Use asynchronous mounting/removal where required by Textual.
-- Avoid race conditions if the user selects another resource while a previous resource is loading.
 
 ### Tests — `tests/tui/test_resource_details.py`
 
-- [ ] Test that selecting a task mounts `TaskDetail`.
-- [ ] Test that selecting a project mounts `ProjectDetail`.
-- [ ] Test that selecting a group mounts `GroupDetail`.
-- [ ] Test that changing selection removes the previous widget.
-- [ ] Test that only one detail widget is mounted at a time.
-- [ ] Test that the correct resource ID is passed to the widget.
-- [ ] Test that a newly selected resource starts in read mode.
-- [ ] Test that `switch_mode("edit")` delegates to the active widget.
-- [ ] Test that `switch_mode("read")` delegates to the active widget.
-- [ ] Test that mode switching without a selected resource is harmless.
-- [ ] Test relevant loading errors.
+- [x] Test that selecting a task mounts `TaskView`.
+- [x] Test that selecting a project mounts `ProjectView`.
+- [x] Test that selecting a group mounts `GroupView`.
+- [x] Test that changing selection removes the previous widget.
+- [x] Test that only one detail widget is mounted at a time.
+- [x] Test that the correct resource ID is passed to the widget.
+- [x] Test that a newly selected resource starts in read mode.
+- [x] Test that `switch_mode("edit")` delegates to the active widget.
+- [x] Test that `switch_mode("read")` delegates to the active widget.
 
-**Acceptance criteria:** The details panel correctly dispatches to resource-specific widgets, replaces the active widget, and delegates mode switching.
 
 ## 6. Resource-specific details — `tui/widgets/`
 
@@ -119,76 +107,52 @@ Each resource-specific widget owns its fields, resource loading, and read/edit b
 
 ### 6.1 Task details — `tui/widgets/task_detail.py`
 
-- [ ] Create `tui/widgets/task_detail.py`.
-- [ ] Define `TaskDetail`.
-- [ ] Accept an optional task ID:
+- [x] Create `tui/widgets/task_view.py`.
+- [x] Define `TaskView`.
+- [x] Accept an optional task ID:
   - Existing ID: load an existing task.
-  - No ID: prepare to create a task.
-- [ ] Load an existing task through `get_tui_client(ResourceType.TASKS)`.
-- [ ] Yield task fields once in `compose()`.
-- [ ] Populate fields after loading.
-- [ ] Start existing tasks in read mode.
-- [ ] Start newly created tasks in edit mode.
-- [ ] Implement `enter_edit_mode()`.
-- [ ] Implement `enter_read_mode()`.
-- [ ] Toggle field `read_only` properties rather than recreating the form.
-- [ ] Preserve original values when editing so cancellation can restore them.
-- [ ] Validate user input.
-- [ ] Implement saving through the task client.
-- [ ] Emit `ResourceCreated` after successful creation.
-- [ ] Emit an update notification after successful modification if other UI components need to react.
-- [ ] Implement deletion through the task client.
-- [ ] Emit `ResourceDeleted` after successful deletion.
-- [ ] Handle validation, loading, saving, and deletion errors.
+  - [x] No ID: prepare to create a task.
+- [x] Load an existing task through `get_tui_client(ResourceType.TASKS)`.
+- [x] Yield task fields once in `compose()`.
+- [x] Populate fields after loading.
+- [x] Start existing tasks in read mode.
+- [x] Start newly created tasks in edit mode.
+- [x] Implement `enter_edit_mode()`.
+- [x] Implement `enter_read_mode()`.
+- [x] Toggle field `read_only` properties rather than recreating the form.
+- [x] Preserve original values when editing so cancellation can restore them.
+- [x] Validate user input.
+- [x] Implement saving through the task client.
+- [x] Emit `ResourceCreated` after successful creation.
+- [x] Emit an update notification after successful modification if other UI components need to react.
+- [x] Implement deletion through the task client.
+- [x] Emit `ResourceDeleted` after successful deletion.
+- [x] Handle validation, loading, saving, and deletion errors.
 
 ### 6.2 Project details — `tui/widgets/project_detail.py`
 
-- [ ] Create `tui/widgets/project_detail.py`.
-- [ ] Define `ProjectDetail`.
-- [ ] Support loading an existing project or creating a new one.
-- [ ] Yield project fields once in `compose()`.
-- [ ] Populate fields after loading.
-- [ ] Implement `enter_edit_mode()` and `enter_read_mode()`.
-- [ ] Toggle field `read_only` properties.
-- [ ] Preserve original values when editing so cancellation works.
-- [ ] Validate and save project changes through the project client.
-- [ ] Support group assignment where applicable.
-- [ ] Emit `ResourceCreated` after successful creation.
-- [ ] Emit an update notification after successful modification if needed.
-- [ ] Support deletion and emit `ResourceDeleted` after successful deletion.
-- [ ] Handle relevant errors.
+- [x] Create `tui/widgets/project_detail.py`.
+- [x] Define `ProjectView`.
 
 ### 6.3 Group details — `tui/widgets/group_detail.py`
 
-- [ ] Create `tui/widgets/group_detail.py`.
-- [ ] Define `GroupDetail`.
-- [ ] Support loading an existing group or creating a new one.
-- [ ] Yield group fields once in `compose()`.
-- [ ] Populate fields after loading.
-- [ ] Implement `enter_edit_mode()` and `enter_read_mode()`.
-- [ ] Toggle field `read_only` properties.
-- [ ] Preserve original values when editing so cancellation works.
-- [ ] Validate and save group changes through the group client.
-- [ ] Emit `ResourceCreated` after successful creation.
-- [ ] Emit an update notification after successful modification if needed.
-- [ ] Support deletion and emit `ResourceDeleted` after successful deletion.
-- [ ] Handle relevant errors.
+- [x] Create `tui/widgets/group_detail.py`.
+- [x] Define `GroupView`.
+
 
 ### Tests for resource-specific widgets
 
-- [ ] Test loading and displaying existing resources.
-- [ ] Test that existing resources start in read mode.
-- [ ] Test that new resources start in edit mode.
-- [ ] Test that fields become editable in edit mode.
-- [ ] Test that fields become read-only in read mode.
-- [ ] Test that cancelling restores original field values.
-- [ ] Test saving valid changes.
-- [ ] Test that invalid input isn't persisted.
-- [ ] Test successful creation and emitted messages.
-- [ ] Test successful deletion and emitted messages.
-- [ ] Test relevant client/domain errors.
+- [x] Test loading and displaying existing resources.
+- [x] Test that existing resources start in read mode.
+- [x] Test that new resources start in edit mode.
+- [x] Test that fields become editable in edit mode.
+- [x] Test that fields become read-only in read mode.
+- [x] Test that cancelling restores original field values.
+- [x] Test saving valid changes.
+- [x] Test that invalid input isn't persisted.
+- [x] Test successful creation and emitted messages.
+- [x] Test successful deletion and emitted messages.
 
-**Acceptance criteria:** Each resource widget can load, display, edit, create, and delete its resource independently of the app's cross-panel coordination.
 
 ## 7. Cross-panel coordination — `WhatToDoApp`
 
@@ -201,12 +165,10 @@ Each resource-specific widget owns its fields, resource loading, and read/edit b
 - [ ] Bind `E` to the edit action.
 - [ ] Add an application action for returning to read mode.
 - [ ] Bind `Escape` to cancel editing or return to read mode.
-- [ ] Ensure Escape restores original values when cancelling edits.
-- [ ] Avoid entering edit mode when no resource is selected.
-- [ ] Keep cross-panel coordination in `WhatToDoApp`.
-- [ ] Keep resource-specific behavior inside each resource widget.
-- [ ] Keep tree-specific behavior inside `ResourceTreePanel`.
-- [ ] Keep active-widget and mode management inside `ResourceDetailsPanel`.
+- [ ] Handle `ResourceCreated` / `ResourceDeleted` --> refresh the tree 
+- [ ] Handle `CreateResource` --> opens modal ---> user selects resource type --> set `editing_enabled` on the details panel --> 
+
+
 
 ### Tests — `tests/tui/test_app.py`
 
