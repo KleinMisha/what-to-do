@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import cast
 
 import pytest
-from textual.widgets import Button, Select
+from textual.widgets import Select
 
 from what_to_do.tasks.models import ResourceType
 from what_to_do.tui.app import WhatToDoApp
