@@ -156,10 +156,10 @@ Each resource-specific widget owns its fields, resource loading, and read/edit b
 
 ## 7. Resource creation modal
 
-- [ ] Implement `CreateResourceScreen` with a dropdown for Group, Project, and Task.
+- [x] Implement `CreateResourceScreen` with a dropdown for Group, Project, and Task.
 - [ ] Bind `n` to open the modal.
-- [ ] Dismiss the modal when the user selects a resource type.
-- [ ] Return the selected `ResourceType` to `WhatToDoApp`.
+- [x] Dismiss the modal when the user selects a resource type.
+- [x] Return the selected `ResourceType` to `WhatToDoApp`.
 - [ ] Generate a new UUID in `WhatToDoApp`.
 - [ ] Send `CreateResource` with the resource type and UUID.
 - [ ] Reuse the existing `CreationCancelled` flow to discard a new resource.
