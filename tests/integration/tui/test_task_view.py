@@ -50,10 +50,9 @@ async def test_toggle_mode_enables_editing(
     persisted_task: Task,
 ) -> None:
     async with tui_app.run_test() as pilot:
-        await pilot.pause()
-
         panel = tui_app.query_one(ResourceDetailsPanel)
         await panel.set_resource(ResourceType.TASKS, persisted_task.id)
+        await pilot.pause()
 
         view = panel.query_one(TaskView)
         panel.toggle_mode()
@@ -124,7 +123,7 @@ async def test_populate_details_with_priority(
         priority=next(iter(Priority)),
     )
 
-    # Persist the updated task using your existing client fixture/client API.
+    # Persist the updated task using existing client fixture/client API.
     with get_tui_client(ResourceType.TASKS) as client:
         assert isinstance(client, TaskClient)
         client.update(
@@ -233,11 +232,7 @@ async def test_delete_posts_message(tui_app: WhatToDoApp, persisted_task: Task) 
         await pilot.pause()
 
         view = panel.query_one(TaskView)
-        title_input = view.query_one("#task-title", Input)
-        title_input.value = "Updated task title"
-
         with capture_messages(view) as messages:
             view.delete()
             await pilot.pause()
-
         assert any(isinstance(m, ResourceDeleted) for m in messages)

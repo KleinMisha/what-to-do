@@ -201,8 +201,8 @@ class TaskView(Static):
         with get_tui_client(ResourceType.TASKS) as client:
             assert isinstance(client, TaskClient)
             existing_tasks = client.get_all()
-        existing_task_ids = [task.id for task in existing_tasks]
-        return self.resource_id not in existing_task_ids
+        existing_ids = [task.id for task in existing_tasks]
+        return self.resource_id not in existing_ids
 
     def _apply_mode(self) -> None:
         """Apply editable state to form"""
