@@ -1,21 +1,22 @@
 """Main TUI application widget: does orchestration between panels"""
 
+from uuid import uuid4
+
+from textual import on
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Footer, Label, Static
+from textual.widgets import Footer
 
-from what_to_do.tui.messages import ResourceSelected
+from what_to_do.tui.messages import (
+    CreateResource,
+    CreationCancelled,
+    ResourceDeleted,
+    ResourceSaved,
+    ResourceSelected,
+)
+from what_to_do.tui.widgets.new_resource_modal import ModalResult, NewResourceModal
 from what_to_do.tui.widgets.resource_details import ResourceDetailsPanel
 from what_to_do.tui.widgets.resource_tree import ResourceTreePanel
-
-
-class DummyPanel(Static):
-    def __init__(self, id: str, text: str) -> None:
-        super().__init__(id=id)
-        self.text = text
-
-    def compose(self) -> ComposeResult:
-        yield Label(self.text)
 
 
 class WhatToDoApp(App[None]):
@@ -24,6 +25,7 @@ class WhatToDoApp(App[None]):
     # Define your shortcuts: (key, action, description)
     BINDINGS = [  # noqa: RUF012
         ("ctrl+b", "toggle_tree", "Toggle resource tree"),
+        ("n", "create_resource", "New item"),
         ("q", "quit", "Quit the app"),
     ]
 
@@ -44,7 +46,52 @@ class WhatToDoApp(App[None]):
         )
         tree_panel.display = not tree_panel.display
 
-    def on_resource_selected(self, message: ResourceSelected) -> None:
-        """message handler"""
+    def action_create_resource(self) -> None:
+        """Start creation of new task/project/group by opening selector modal and bind callback defined below."""
+        self.push_screen(NewResourceModal(), self.on_modal_dismissed)
+
+    def on_modal_dismissed(self, selection: ModalResult) -> None:
+        """Send selection to details panel, so it will trigger opening the appropriate view."""
+        if selection is None:
+            return
+
+        new_id = uuid4()
+        message = CreateResource(selection, new_id)
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.post_message(message)
+
+    @on(ResourceSelected)
+    async def on_resource_selected(self, message: ResourceSelected) -> None:
+        """View the details of the selected resource in the tree"""
 
         self.log(f"Selected: {message.resource_type} - {message.resource_id}")
+        details_panel = self.query_one(ResourceDetailsPanel)
+        await details_panel.set_resource(
+            resource_type=message.resource_type,
+            resource_id=message.resource_id,
+        )
+
+    @on(CreationCancelled)
+    def on_creation_cancelled(self, message: CreationCancelled) -> None:
+        """Details panel will already handle this message send by resource view. Trigger refresh of tree."""
+        tree_panel = self.query_one(ResourceTreePanel)
+        tree_panel.refresh_tree()
+
+    @on(ResourceSaved)
+    def on_resource_saved(self, message: ResourceSaved) -> None:
+        """Trigger refresh of tree after database update and return to read-only mode"""
+
+        tree_panel = self.query_one(ResourceTreePanel)
+        tree_panel.refresh_tree()
+
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.set_editing_mode(False)
+
+    @on(ResourceDeleted)
+    def on_resource_deleted(self, message: ResourceDeleted) -> None:
+
+        tree_panel = self.query_one(ResourceTreePanel)
+        tree_panel.refresh_tree()
+
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.set_editing_mode(False)

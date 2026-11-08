@@ -1,3 +1,4 @@
+from typing import cast
 from uuid import UUID
 
 from textual.app import ComposeResult
@@ -69,8 +70,9 @@ class GroupView(Static):
     def delete(self) -> None:
         """Delete the group"""
         with get_tui_client(ResourceType.GROUPS) as client:
-            assert isinstance(client, GroupClient)
+            client = cast(GroupClient, client)
             client.delete(self.resource_id)
+
             # post message to signal other panels
             self.post_message(ResourceDeleted(ResourceType.GROUPS, self.resource_id))
 

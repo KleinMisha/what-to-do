@@ -93,9 +93,8 @@ class ProjectView(Static):
     def delete(self) -> None:
         """Delete the project"""
         with get_tui_client(ResourceType.PROJECTS) as client:
-            assert isinstance(client, ProjectClient)
+            client = cast(ProjectClient, client)
             client.delete(self.resource_id)
-            # post message to signal other panels
             self.post_message(ResourceDeleted(ResourceType.PROJECTS, self.resource_id))
 
     def _get_group_options(self) -> list[tuple[str, UUID]]:

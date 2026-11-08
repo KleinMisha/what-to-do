@@ -123,9 +123,8 @@ class TaskView(Static):
     def delete(self) -> None:
         """Delete the task"""
         with get_tui_client(ResourceType.TASKS) as client:
-            assert isinstance(client, TaskClient)
+            client = cast(TaskClient, client)
             client.delete(self.resource_id)
-            # post message to signal other panels
             self.post_message(ResourceDeleted(ResourceType.TASKS, self.resource_id))
 
     def _populate_fields(self) -> None:

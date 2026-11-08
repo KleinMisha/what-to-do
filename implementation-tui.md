@@ -157,50 +157,44 @@ Each resource-specific widget owns its fields, resource loading, and read/edit b
 ## 7. Resource creation modal
 
 - [x] Implement `CreateResourceScreen` with a dropdown for Group, Project, and Task.
-- [ ] Bind `n` to open the modal.
+- [x] Bind `n` to open the modal.
 - [x] Dismiss the modal when the user selects a resource type.
 - [x] Return the selected `ResourceType` to `WhatToDoApp`.
-- [ ] Generate a new UUID in `WhatToDoApp`.
-- [ ] Send `CreateResource` with the resource type and UUID.
-- [ ] Reuse the existing `CreationCancelled` flow to discard a new resource.
+- [x] Generate a new UUID in `WhatToDoApp`.
+- [x] Send `CreateResource` with the resource type and UUID.
+- [x] Reuse the existing `CreationCancelled` flow to discard a new resource.
 
 ## 8. Connect panels and application
 
 ### Signal handling — `WhatToDoApp`
 
-- [ ] Handle `ResourceSelected`.
+- [x] Handle `ResourceSelected`.
   - Forward resource type and ID to `ResourceDetailsPanel`.
   - Ensure selection opens the resource in read mode.
-- [ ] Handle `CreateResource`.
+- [x] Handle `CreateResource`.
   - Open the selected resource type in edit mode.
-- [ ] Handle `ResourceSaved`.
+- [x] Handle `ResourceSaved`.
   - Return `ResourceDetailsPanel` to read mode.
   - Refresh `ResourceTreePanel`.
   - Select the saved resource and display it in read mode.
-- [ ] Handle `ResourceDeleted`.
+- [x] Handle `ResourceDeleted`.
   - Refresh the tree.
   - Select an appropriate fallback resource, or clear the details panel if none remain.
-- [ ] Handle `CreationCancelled`.
+- [x] Handle `CreationCancelled`.
   - Clear the details panel.
-- [ ] Ensure panels communicate through messages rather than directly manipulating each other's internals.
 
 ### Keyboard bindings and actions
 
-- [ ] Add application actions for navigation, creation, editing, saving, cancelling, and deletion.
-- [ ] Bind appropriate keyboard shortcuts.
-- [ ] Ensure shortcuts and command-palette actions use the same application actions.
-- [ ] Integrate Textual's command palette.
+- [x] Add application actions for navigation, creation, editing, saving, cancelling, and deletion.
+- [x] Bind appropriate keyboard shortcuts.
+- [x] Ensure shortcuts and command-palette actions use the same application actions.
 
 ### Integration tests — `tests/integration/tui/test_app.py`
 
-- [ ] Test resource selection and detail-panel updates for each resource type.
-- [ ] Test keyboard navigation and mode switching.
-- [ ] Test creation, saving, and cancellation.
-- [ ] Test tree refresh and selection after creation or updates.
-- [ ] Test deletion and fallback selection.
-- [ ] Test empty states and error handling.
-- [ ] Test command-palette actions and keyboard shortcuts.
-- [ ] Focus on observable behavior rather than Textual internals.
+- [x] Test resource selection and detail-panel updates for each resource type.
+- [x] Test creation, saving, and cancellation.
+- [x] Test tree refresh and selection after creation or updates.
+- [x] Test deletion and fallback selection.
 
 
 ## 9. CSS and responsive layout

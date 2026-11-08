@@ -5,6 +5,7 @@ from uuid import UUID
 
 from textual.message import Message
 from textual.message_pump import MessagePump
+from textual.widgets import Tree
 from textual.widgets.tree import TreeNode
 
 from what_to_do.tasks.models import ResourceType
@@ -44,3 +45,18 @@ def find_tree_node(
             return result
 
     return None
+
+
+def read_tree_nodes(
+    tree: Tree[tuple[ResourceType, UUID]],
+) -> set[tuple[ResourceType, UUID]]:
+    """Return the resource type and ID for every resource in the tree."""
+    nodes: set[tuple[ResourceType, UUID]] = set()
+    nodes_remaining = [tree.root]
+
+    while nodes_remaining:
+        node = nodes_remaining.pop()
+        nodes_remaining.extend(node.children)
+        if isinstance(node.data, tuple) and len(node.data) == 2:
+            nodes.add(node.data)
+    return nodes

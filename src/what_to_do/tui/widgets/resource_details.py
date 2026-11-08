@@ -2,7 +2,7 @@ from typing import Protocol
 from uuid import UUID
 
 from textual import on
-from textual.app import ComposeResult
+from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widget import Widget
 from textual.widgets import Button, Static
@@ -42,6 +42,13 @@ class ResourceDetailsPanel(Static):
     Toggle between Task, Project, Group.
     Let individual Task/Project/Group be responsible for switching between read and edit mode.
     """
+
+    BINDINGS = [  # noqa: RUF012
+        ("e", "edit", "Edit"),
+        ("d", "delete", "Delete"),
+        ("s", "save", "Save"),
+        ("c", "cancel", "Cancel"),
+    ]
 
     def __init__(self) -> None:
         super().__init__()
@@ -97,6 +104,9 @@ class ResourceDetailsPanel(Static):
         self.resource_view = NoResourceSelectedView(None)
         await self.mount(self.resource_view)
 
+        # set into read-mode
+        self.set_editing_mode(False)
+
     def set_editing_mode(self, enabled: bool) -> None:
         """Sets the value of 'editing_enabled'"""
         self.editing_enabled = enabled
@@ -116,19 +126,31 @@ class ResourceDetailsPanel(Static):
 
     @on(Button.Pressed, "#edit")
     def on_edit_pressed(self) -> None:
-        self.toggle_mode()
+        self._trigger_edit_mode()
 
     @on(Button.Pressed, "#delete")
     def on_delete_pressed(self) -> None:
-        self.resource_view.delete()
+        self._trigger_delete()
 
     @on(Button.Pressed, "#save")
     def on_save_pressed(self) -> None:
-        self.resource_view.save()
+        self._trigger_save()
 
     @on(Button.Pressed, "#cancel")
     def on_cancel_pressed(self) -> None:
-        self.resource_view.cancel()
+        self._trigger_cancel()
+
+    def action_edit(self) -> None:
+        self._trigger_edit_mode()
+
+    def action_delete(self) -> None:
+        self._trigger_delete()
+
+    def action_save(self) -> None:
+        self._trigger_save()
+
+    def action_cancel(self) -> None:
+        self._trigger_cancel()
 
     @on(ResourceSaved)
     def on_resource_saved(self, message: ResourceSaved) -> None:
@@ -153,3 +175,28 @@ class ResourceDetailsPanel(Static):
     async def on_resource_deleted(self, message: ResourceDeleted) -> None:
         """Revert back to no-op view after deleting in-focus resource."""
         await self.clear_resource()
+        self.app: App[None]
+        self.app.post_message(
+            ResourceDeleted(
+                resource_id=message.resource_id,
+                resource_type=message.resource_type,
+            )
+        )
+
+    def _trigger_edit_mode(self) -> None:
+        """trigger entering edit mode"""
+        self.set_editing_mode(True)
+
+    def _trigger_delete(self) -> None:
+        """trigger resource deletion"""
+        self.resource_view.delete()
+
+    def _trigger_save(self) -> None:
+        """trigger saving resource"""
+        self.resource_view.save()
+        self.set_editing_mode(False)
+
+    def _trigger_cancel(self) -> None:
+        """trigger cancellation"""
+        self.resource_view.cancel()
+        self.set_editing_mode(False)
