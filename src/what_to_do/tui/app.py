@@ -24,9 +24,13 @@ class WhatToDoApp(App[None]):
 
     # Define your shortcuts: (key, action, description)
     BINDINGS = [  # noqa: RUF012
+        ("q", "quit", "Quit the app"),
         ("ctrl+b", "toggle_tree", "Toggle resource tree"),
         ("n", "create_resource", "New item"),
-        ("q", "quit", "Quit the app"),
+        ("e", "edit_resource", "Edit"),
+        ("d", "delete_resource", "Delete"),
+        ("s", "save_resource", "Save"),
+        ("c", "cancel_resource", "Cancel"),
     ]
 
     def compose(self) -> ComposeResult:
@@ -95,3 +99,23 @@ class WhatToDoApp(App[None]):
 
         details_panel = self.query_one(ResourceDetailsPanel)
         details_panel.set_editing_mode(False)
+
+    def action_edit_resource(self) -> None:
+        """forwards action to ResourceDetailsPanel"""
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.trigger_edit_mode()
+
+    def action_delete_resource(self) -> None:
+        """forwards action to ResourceDetailsPanel"""
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.trigger_delete()
+
+    def action_save_resource(self) -> None:
+        """forwards action to ResourceDetailsPanel"""
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.trigger_save()
+
+    def action_cancel_resource(self) -> None:
+        """forwards action to ResourceDetailsPanel"""
+        details_panel = self.query_one(ResourceDetailsPanel)
+        details_panel.trigger_cancel()
