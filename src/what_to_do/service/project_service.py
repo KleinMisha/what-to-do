@@ -77,6 +77,10 @@ class ProjectService:
         self._get_or_raise(project.id)
         self._ensure_group_exists(group_id)
 
+        # Avoid redundant database writes
+        if project.group_id == group_id:
+            return project
+
         # Move all tasks
         for task in self.tasks.get_by_project_id(project.id):
             task.group_id = group_id

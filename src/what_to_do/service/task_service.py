@@ -92,6 +92,10 @@ class TaskService:
     ) -> Task:
         """Change project/group (un)assignment of the given task."""
 
+        # Avoid redundant database writes
+        if task.project_id == project_id and task.group_id == group_id:
+            return task
+
         # Assure update is valid
         self._validate_task_assignment(
             task_id=task.id,

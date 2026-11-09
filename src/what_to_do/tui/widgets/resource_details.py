@@ -135,6 +135,11 @@ class ResourceDetailsPanel(Static):
         self.resource_view.cancel()
         self.set_editing_mode(False)
 
+    def set_buttons_enabled(self, enabled: bool) -> None:
+        """Turn on/off buttons when moving a resource."""
+        for button_id in ("#edit", "#delete", "#save", "#cancel"):
+            self.query_one(button_id, Button).disabled = not enabled
+
     @on(Button.Pressed, "#edit")
     def on_edit_pressed(self) -> None:
         self.trigger_edit_mode()

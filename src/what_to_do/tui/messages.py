@@ -36,3 +36,9 @@ class CreateResource(ResourceMessage):
 
 class CreationCancelled(Message):
     pass
+
+
+class MoveModeChanged(Message):
+    def __init__(self, active: bool) -> None:
+        self.active = active
+        super().__init__()
