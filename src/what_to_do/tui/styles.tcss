@@ -122,13 +122,13 @@ Footer > .key {
     width: 1fr;
     height: auto;
     padding: 0 1;
-    border: tall $border;
+    border: solid $border;
     background: $input-bg;
     color: $fg;
 }
 
 .dropdown:focus > SelectCurrent {
-    border: tall $accent;
+    border: solid $accent;
     background: $input-bg;
 }
 
@@ -136,4 +136,43 @@ Footer > .key {
     max-height: 5;
     border: tall $border;
     background: $panel;
+}
+
+
+NewResourceModal {
+    align: center middle;
+    background: $bg 75%;
+}
+
+#new-resource-dialog {
+    width: 40;
+    height: auto;
+    padding: 1 2;
+    background: $panel;
+    border: round $border;
+    align: center top;
+}
+
+#new-resource-dialog Label {
+    height: auto;
+    margin: 0 0 1 0;
+    color: $fg;
+    text-style: bold;
+}
+
+#new-resource-dialog Select {
+    height: 5;
+    border: none;
+}
+#new-resource-dialog #resource-type {
+    width: 30;
+}
+
+#new-resource-dialog #action-buttons {
+    dock: none;
+    width: 100%;
+    height: auto;
+    align: right middle;
+    padding-top: 1;
+    border-top: solid $border;
 }
