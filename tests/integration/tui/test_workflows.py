@@ -3,8 +3,10 @@ from unittest.mock import patch
 from uuid import UUID
 
 import pytest
+from textual.pilot import Pilot
 from textual.widget import Widget
 from textual.widgets import Button, Input, Select
+from textual.widgets.tree import TreeNode
 
 from tests.integration.tui.helpers import (
     find_tree_node,
@@ -12,7 +14,12 @@ from tests.integration.tui.helpers import (
 )
 from what_to_do.core.exceptions import ResourceNotFoundError
 from what_to_do.tasks.models import Group, Project, ResourceType, Task
-from what_to_do.tui.app import ModalResult, NewResourceModal, WhatToDoApp
+from what_to_do.tui.app import (
+    ApplicationState,
+    ModalResult,
+    NewResourceModal,
+    WhatToDoApp,
+)
 from what_to_do.tui.helpers import get_tui_client
 from what_to_do.tui.widgets.group_view import GroupView
 from what_to_do.tui.widgets.no_op_view import NoResourceSelectedView
@@ -456,3 +463,185 @@ async def test_delete_last_resource_displays_fallback_view(
         # verify the fallback view is shown
         details_panel = tui_app.query_one(ResourceDetailsPanel)
         assert isinstance(details_panel.resource_view, NoResourceSelectedView)
+
+
+# ---------------------------------------------------------------------------
+# Moving resources / Assigning to different projects / groups
+# ---------------------------------------------------------------------------
+
+
+async def move_resource(
+    pilot: Pilot[None],
+    tree_panel: ResourceTreePanel,
+    source: TreeNode[tuple[ResourceType, UUID]],
+    destination: TreeNode[tuple[ResourceType, UUID]],
+) -> None:
+    """Move a resource to the selected destination."""
+    tree = tree_panel.resource_tree
+
+    if source.parent is not None:
+        source.parent.expand()
+    if destination.parent is not None:
+        destination.parent.expand()
+    destination.expand()
+    await pilot.pause()
+
+    tree.move_cursor(source)
+    tree_panel.select_resource_to_move()
+    await pilot.pause()
+
+    tree.move_cursor(destination)
+    assert tree.cursor_node is not None
+    assert tree.cursor_node.data == destination.data
+    tree_panel.complete_move()
+    await pilot.pause()
+
+
+@pytest.mark.asyncio
+async def test_group_cannot_be_moved(
+    tui_app: WhatToDoApp,
+    persisted_group: Group,
+) -> None:
+    """Verify groups cannot be moved."""
+    async with tui_app.run_test():
+        tree_panel = tui_app.query_one(ResourceTreePanel)
+        tree = tree_panel.resource_tree
+
+        group_node = find_tree_node(tree.root, ResourceType.GROUPS, persisted_group.id)
+        assert group_node is not None
+
+        tree.move_cursor(group_node)
+        tree_panel.select_resource_to_move()
+
+        assert tui_app.application_state == ApplicationState.READ
+
+
+@pytest.mark.asyncio
+async def test_move_task_to_another_project(
+    tui_app: WhatToDoApp,
+    persisted_task: Task,
+    another_persisted_project: Project,
+) -> None:
+    """Verify moving a task to another project."""
+    async with tui_app.run_test() as pilot:
+        tree_panel = tui_app.query_one(ResourceTreePanel)
+        tree = tree_panel.resource_tree
+
+        task_node = find_tree_node(tree.root, ResourceType.TASKS, persisted_task.id)
+        destination = find_tree_node(
+            tree.root, ResourceType.PROJECTS, another_persisted_project.id
+        )
+        assert task_node is not None and destination is not None
+
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_task.id)
+        assert task.project_id is None
+
+        await move_resource(pilot, tree_panel, task_node, destination)
+
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_task.id)
+        assert task.project_id == another_persisted_project.id
+        assert task.group_id == another_persisted_project.group_id
+        assert tree.cursor_node is not None
+        assert tree.cursor_node.data == (ResourceType.TASKS, persisted_task.id)
+
+
+@pytest.mark.asyncio
+async def test_move_task_to_another_group(
+    tui_app: WhatToDoApp,
+    persisted_task: Task,
+    another_persisted_group: Group,
+) -> None:
+    """Verify moving a task to another group removes its project assignment."""
+    async with tui_app.run_test() as pilot:
+        tree_panel = tui_app.query_one(ResourceTreePanel)
+        tree = tree_panel.resource_tree
+
+        task_node = find_tree_node(tree.root, ResourceType.TASKS, persisted_task.id)
+        destination = find_tree_node(
+            tree.root, ResourceType.GROUPS, another_persisted_group.id
+        )
+        assert task_node is not None and destination is not None
+
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_task.id)
+        assert task.project_id is None
+
+        await move_resource(pilot, tree_panel, task_node, destination)
+
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_task.id)
+        assert task.group_id == another_persisted_group.id
+        assert task.project_id is None
+        assert tree.cursor_node is not None
+        assert tree.cursor_node.data == (ResourceType.TASKS, persisted_task.id)
+
+
+@pytest.mark.asyncio
+async def test_move_project_to_another_group(
+    tui_app: WhatToDoApp,
+    persisted_project: Project,
+    another_persisted_group: Group,
+    persisted_project_task: Task,
+) -> None:
+    """Verify moving a project moves its tasks to the destination group."""
+    async with tui_app.run_test() as pilot:
+        tree_panel = tui_app.query_one(ResourceTreePanel)
+        tree = tree_panel.resource_tree
+
+        project_node = find_tree_node(
+            tree.root, ResourceType.PROJECTS, persisted_project.id
+        )
+        destination = find_tree_node(
+            tree.root, ResourceType.GROUPS, another_persisted_group.id
+        )
+        assert project_node is not None and destination is not None
+
+        with get_tui_client(ResourceType.PROJECTS) as client:
+            project = client.get(persisted_project.id)
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_project_task.id)
+
+        assert project.group_id == persisted_project.group_id
+        assert task.group_id == persisted_project.group_id
+        assert task.project_id == persisted_project.id
+
+        await move_resource(pilot, tree_panel, project_node, destination)
+
+        with get_tui_client(ResourceType.PROJECTS) as client:
+            project = client.get(persisted_project.id)
+        with get_tui_client(ResourceType.TASKS) as client:
+            task = client.get(persisted_project_task.id)
+
+        assert project.group_id == another_persisted_group.id
+        assert task.group_id == another_persisted_group.id
+        assert task.project_id == persisted_project.id
+        assert tree.cursor_node is not None
+        assert tree.cursor_node.data == (ResourceType.PROJECTS, persisted_project.id)
+
+
+@pytest.mark.asyncio
+async def test_cancel_move_returns_to_read_mode(
+    tui_app: WhatToDoApp,
+    persisted_task: Task,
+) -> None:
+    """Verify cancelling a move returns the application to read mode."""
+    async with tui_app.run_test() as pilot:
+        tree_panel = tui_app.query_one(ResourceTreePanel)
+        tree = tree_panel.resource_tree
+
+        task_node = find_tree_node(tree.root, ResourceType.TASKS, persisted_task.id)
+        assert task_node is not None
+
+        if task_node.parent is not None:
+            task_node.parent.expand()
+
+        tree.move_cursor(task_node)
+        tree_panel.select_resource_to_move()
+        await pilot.pause()
+
+        tree_panel.cancel_move_resource()
+        await pilot.pause()
+
+        assert tui_app.application_state == ApplicationState.READ

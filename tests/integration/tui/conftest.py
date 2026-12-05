@@ -66,24 +66,6 @@ def persisted_task(persisted_group: Group, mock_task: Task) -> Task:
 
 
 @pytest.fixture
-def another_persisted_task(persisted_group: Group) -> Task:
-    task = Task(
-        id=uuid4(),
-        group_id=uuid4(),
-        title="Another Mock task",
-        description="This is a yet another mock task that is super duper important. ",
-    )
-    with get_tui_client(ResourceType.TASKS) as client:
-        assert isinstance(client, TaskClient)
-        return client.create(
-            id=task.id,
-            group_id=persisted_group.id,
-            title=task.title,
-            description=task.description,
-        )
-
-
-@pytest.fixture
 def persisted_project_task(
     persisted_project: Project,
     persisted_group: Group,
@@ -97,4 +79,39 @@ def persisted_project_task(
             group_id=persisted_group.id,
             title=mock_task.title,
             description=mock_task.description,
+        )
+
+
+@pytest.fixture
+def another_persisted_group(mock_group: Group) -> Group:
+    group = Group(id=uuid4(), name="Another group")
+    with get_tui_client(ResourceType.GROUPS) as client:
+        assert isinstance(client, GroupClient)
+        return client.create(id=group.id, name=group.name)
+
+
+@pytest.fixture
+def another_persisted_project(
+    another_persisted_group: Group,
+    mock_project: Project,
+) -> Project:
+    with get_tui_client(ResourceType.PROJECTS) as client:
+        assert isinstance(client, ProjectClient)
+        return client.create(
+            id=uuid4(),
+            name="Another project",
+            group_id=another_persisted_group.id,
+        )
+
+
+@pytest.fixture
+def another_persisted_task(another_persisted_group: Group) -> Task:
+
+    with get_tui_client(ResourceType.TASKS) as client:
+        assert isinstance(client, TaskClient)
+        return client.create(
+            id=uuid4(),
+            group_id=another_persisted_group.id,
+            title="Another Mock task",
+            description="This is a yet another mock task that is super duper important. ",
         )

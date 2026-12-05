@@ -63,7 +63,7 @@ class WhatToDoApp(App[None]):
     ]
 
     def __init__(self) -> None:
-        self._application_state: ApplicationState = ApplicationState.READ
+        self.application_state: ApplicationState = ApplicationState.READ
         self._move_mode_active: bool = False
         super().__init__()
 
@@ -87,7 +87,7 @@ class WhatToDoApp(App[None]):
         sets the state of the application + that of child panels
         """
 
-        self._application_state = state
+        self.application_state = state
         details_panel = self.query_one(ResourceDetailsPanel)
         tree_panel = self.query_one(ResourceTreePanel)
         details_panel.set_editing_mode(state == ApplicationState.EDIT)
@@ -184,7 +184,7 @@ class WhatToDoApp(App[None]):
         NOTE: Use the inverse of the current state to set the next state of the tree panel
         """
         tree_panel = self.query_one(ResourceTreePanel)
-        tree_panel.set_move_mode(self._application_state != ApplicationState.MOVE)
+        tree_panel.set_move_mode(self.application_state != ApplicationState.MOVE)
 
     def action_cancel_move_resource(self) -> None:
         """forwards the action to ResourceTreePanel"""
@@ -194,4 +194,4 @@ class WhatToDoApp(App[None]):
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         """Overwrite Textual method to define actions active in each of the application states"""
 
-        return action in ALLOWED_ACTIONS[self._application_state]
+        return action in ALLOWED_ACTIONS[self.application_state]

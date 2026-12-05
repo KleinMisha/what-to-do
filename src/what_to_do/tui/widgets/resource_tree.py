@@ -50,6 +50,32 @@ class ResourceTreePanel(Static):
         self.resource_tree.clear()
         self.build_tree()
 
+    def refresh_tree_and_select_resource(self, selection: ResourceNode) -> None:
+        """Restore tree state to display expanded tree and show selection in-focus."""
+
+        # Determine expanded nodes before refresh (old state)
+        expanded_nodes = self._find_expanded_nodes()
+
+        # refresh and restore the expansion state
+        self.refresh_tree()
+        self._restore_expansion_state(expanded_nodes)
+
+        # check that node exists in tree
+        node = self._find_tree_node(
+            start_from=self.resource_tree.root, target_resource=selection
+        )
+
+        if node is not None:
+            # expand parents so selection becomes visible
+            parent = node.parent
+            while parent is not None:
+                parent.expand()
+                parent = parent.parent
+
+            # select the desired node
+            self.resource_tree.select_node(node)
+            self.resource_tree.move_cursor(node)
+
     def build_tree(self) -> None:
         """Populate the tree view"""
 
@@ -162,8 +188,8 @@ class ResourceTreePanel(Static):
             )
             return
         self._restore_original_label()
+        self.refresh_tree_and_select_resource(self._moving_resource)
         self._moving_resource = None
-        self.refresh_tree()
         self.post_message(MoveModeChanged(active=False))
 
     def cancel_move_resource(self) -> None:
@@ -244,3 +270,56 @@ class ResourceTreePanel(Static):
         self._highlighted_node.label = self._original_label
         self._highlighted_node = None
         self._original_label = None
+
+    def _find_tree_node(
+        self,
+        start_from: TreeNode[ResourceNode],
+        target_resource: ResourceNode,
+    ) -> TreeNode[ResourceNode] | None:
+        """Recursively search through the tree to find a particular resource."""
+        if start_from.data == target_resource:
+            return start_from
+
+        for child in start_from.children:
+            result = self._find_tree_node(child, target_resource)
+            if result is not None:
+                return result
+
+        return None
+
+    def _restore_expansion_state(self, expanded_nodes: set[ResourceNode]) -> None:
+        """Restore the expanded state of all nodes in the tree."""
+
+        # Expand the node if it exists in the new / current state
+        for resource in expanded_nodes:
+            node = self._find_tree_node(
+                start_from=self.resource_tree.root,
+                target_resource=resource,
+            )
+            if node is not None:
+                node.expand()
+
+    def _find_expanded_nodes(self) -> set[ResourceNode]:
+        """Collects all expanded nodes"""
+        expanded_nodes: set[ResourceNode] = set()
+        self._collect_expanded_nodes(
+            starting_node=self.resource_tree.root,
+            expanded_nodes=expanded_nodes,
+        )
+        return expanded_nodes
+
+    def _collect_expanded_nodes(
+        self,
+        starting_node: TreeNode[ResourceNode],
+        expanded_nodes: set[ResourceNode],
+    ) -> None:
+        """Recursively collect nodes that are expanded."""
+
+        if starting_node.data is not None and starting_node.is_expanded:
+            expanded_nodes.add(starting_node.data)
+
+        for child in starting_node.children:
+            self._collect_expanded_nodes(
+                starting_node=child,
+                expanded_nodes=expanded_nodes,
+            )
