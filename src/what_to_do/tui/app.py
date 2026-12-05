@@ -36,14 +36,23 @@ ALLOWED_ACTIONS: dict[ApplicationState, set[str]] = {
         "edit_resource",
         "delete_resource",
         "move_resource",
+        "focus_next",
+        "focus_previous",
     },
     ApplicationState.EDIT: {
         "quit",
         "toggle_tree",
         "save_resource",
         "cancel_edit_resource",
+        "focus_next",
+        "focus_previous",
     },
-    ApplicationState.MOVE: {"move_resource", "cancel_move_resource"},
+    ApplicationState.MOVE: {
+        "move_resource",
+        "cancel_move_resource",
+        "focus_next",
+        "focus_previous",
+    },
 }
 
 
