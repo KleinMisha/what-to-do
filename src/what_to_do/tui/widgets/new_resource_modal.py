@@ -20,7 +20,7 @@ class NewResourceModal(ModalScreen[ModalResult]):
     ]
 
     def compose(self) -> ComposeResult:
-        with Vertical(classes="field"):
+        with Vertical(classes="field", id="new-resource-dialog"):
             yield Label("What resource to create?")
             yield Select(
                 options=[

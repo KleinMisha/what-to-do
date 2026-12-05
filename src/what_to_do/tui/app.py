@@ -8,7 +8,6 @@ from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer
 
-from what_to_do.tui.palette import PALETTE
 from what_to_do.tui.messages import (
     CreateResource,
     CreationCancelled,
@@ -17,6 +16,7 @@ from what_to_do.tui.messages import (
     ResourceSaved,
     ResourceSelected,
 )
+from what_to_do.tui.palette import PALETTE
 from what_to_do.tui.widgets.new_resource_modal import ModalResult, NewResourceModal
 from what_to_do.tui.widgets.resource_details import ResourceDetailsPanel
 from what_to_do.tui.widgets.resource_tree import ResourceTreePanel
@@ -106,6 +106,7 @@ class WhatToDoApp(App[None]):
         if selection is None:
             return
 
+        self.set_application_state(ApplicationState.EDIT)
         new_id = uuid4()
         message = CreateResource(selection, new_id)
         details_panel = self.query_one(ResourceDetailsPanel)
@@ -166,6 +167,7 @@ class WhatToDoApp(App[None]):
 
     def action_edit_resource(self) -> None:
         """forwards action to ResourceDetailsPanel"""
+        self.set_application_state(ApplicationState.EDIT)
         details_panel = self.query_one(ResourceDetailsPanel)
         details_panel.trigger_edit_mode()
 
@@ -181,6 +183,7 @@ class WhatToDoApp(App[None]):
 
     def action_cancel_edit_resource(self) -> None:
         """forwards action to ResourceDetailsPanel"""
+        self.set_application_state(ApplicationState.READ)
         details_panel = self.query_one(ResourceDetailsPanel)
         details_panel.trigger_cancel()
 
