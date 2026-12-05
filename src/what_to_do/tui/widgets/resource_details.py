@@ -1,4 +1,4 @@
-from typing import Protocol
+from typing import Protocol, cast
 from uuid import UUID
 
 from textual import on
@@ -51,10 +51,9 @@ class ResourceDetailsPanel(Static):
         self.editing_enabled: bool = False
 
     def compose(self) -> ComposeResult:
-        assert isinstance(self.resource_view, Widget)
 
         with Vertical(classes="resource-view"):
-            yield self.resource_view
+            yield cast(Widget, self.resource_view)
 
             with Horizontal(classes="form-row", id="action-buttons"):
                 yield Button("Edit", id="edit")

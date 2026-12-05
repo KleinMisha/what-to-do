@@ -8,6 +8,7 @@ from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer
 
+from what_to_do.tui.palette import PALETTE
 from what_to_do.tui.messages import (
     CreateResource,
     CreationCancelled,
@@ -49,6 +50,8 @@ ALLOWED_ACTIONS: dict[ApplicationState, set[str]] = {
 class WhatToDoApp(App[None]):
     """Main application"""
 
+    CSS_PATH = "styles.tcss"
+
     # Define your shortcuts: (key, action, description)
     BINDINGS = [  # noqa: RUF012
         ("q", "quit", "Quit the app"),
@@ -66,6 +69,8 @@ class WhatToDoApp(App[None]):
         self.application_state: ApplicationState = ApplicationState.READ
         self._move_mode_active: bool = False
         super().__init__()
+        self.register_theme(PALETTE)
+        self.theme = PALETTE.name
 
     def compose(self) -> ComposeResult:
         with Horizontal():

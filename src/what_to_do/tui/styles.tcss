@@ -1,0 +1,110 @@
+Screen {
+    background: $bg;
+    color: $fg;
+}
+
+Horizontal {
+    height: 1fr;
+    padding: 0 1;
+}
+
+#resource-tree-panel {
+    width: 1fr;
+    min-width: 28;
+    background: $panel;
+    border: solid $border;
+    padding: 0 1;
+}
+
+#task-details {
+    width: 2.5fr;
+    background: $panel;
+    border: solid $border;
+    padding: 0 2;
+}
+
+#resource-tree {
+    background: $panel;
+    color: $fg;
+    scrollbar-color: $border;
+    scrollbar-color-hover: $accent;
+    scrollbar-color-active: $accent;
+}
+
+#resource-tree:focus > .tree--cursor {
+    background: $selection;
+    color: $fg;
+    text-style: bold;
+}
+
+#resource-tree > .tree--highlight {
+    color: $accent;
+}
+
+#resource-tree > .tree--guides {
+    color: $border;
+}
+
+.resource-view {
+    height: 1fr;
+    padding: 1 0;
+}
+
+.field {
+    margin-bottom: 1;
+}
+
+.field Label {
+    color: $muted;
+    text-style: bold;
+    margin-bottom: 0;
+}
+
+Input,
+TextArea,
+Select {
+    background: $input-bg;
+    color: $fg;
+    border: tall $border;
+}
+
+Input:focus,
+TextArea:focus,
+Select:focus {
+    border: tall $accent;
+}
+
+Button {
+    background: $button-bg;
+    color: $fg;
+    border: none;
+    margin-right: 1;
+}
+
+Button:hover {
+    background: $selection;
+}
+
+Button:focus {
+    background: $accent;
+    color: $bg;
+    text-style: bold;
+}
+
+#action-buttons {
+    dock: bottom;
+    height: auto;
+    align: right middle;
+    padding: 1 0;
+    border-top: solid $border;
+}
+
+Footer {
+    background: $panel;
+    color: $muted;
+}
+
+Footer > .key {
+    background: $selection;
+    color: $fg;
+}
