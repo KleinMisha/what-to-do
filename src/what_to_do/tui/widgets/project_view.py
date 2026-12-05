@@ -37,7 +37,7 @@ class ProjectView(Static):
                     prompt="assign to group",
                     allow_blank=True,
                     id="project-group-field",
-                    classes="dropdown-field",
+                    classes="dropdown",
                 )
 
     def on_mount(self) -> None:

@@ -108,3 +108,32 @@ Footer > .key {
     background: $selection;
     color: $fg;
 }
+
+
+.dropdown {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.dropdown > SelectCurrent {
+    width: 1fr;
+    height: auto;
+    padding: 0 1;
+    border: tall $border;
+    background: $input-bg;
+    color: $fg;
+}
+
+.dropdown:focus > SelectCurrent {
+    border: tall $accent;
+    background: $input-bg;
+}
+
+.dropdown > SelectOverlay {
+    max-height: 5;
+    border: tall $border;
+    background: $panel;
+}

@@ -42,7 +42,7 @@ class TaskView(Static):
                         prompt="assign to group",
                         allow_blank=True,
                         id="task-group-field",
-                        classes="dropdown-field",
+                        classes="dropdown",
                     )
 
                 with Vertical(classes="field"):
@@ -52,7 +52,7 @@ class TaskView(Static):
                         prompt="assign to project (optional)",
                         allow_blank=True,
                         id="task-project-field",
-                        classes="dropdown-field",
+                        classes="dropdown",
                     )
 
             with Vertical(classes="field"):
@@ -62,7 +62,7 @@ class TaskView(Static):
                     prompt="set priority (optional)",
                     allow_blank=True,
                     id="task-priority-field",
-                    classes="dropdown-field",
+                    classes="dropdown",
                 )
 
     def on_mount(self) -> None:
